@@ -1,96 +1,13 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Rune Match</title>
-  <style>
-    :root { color-scheme:dark; --bg:#0b0f14; --panel:#111823; --ink:#e7eef8; --muted:#9fb0c5; --gold:#f0d58a; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:radial-gradient(1200px 700px at 20% 0%,#172437,var(--bg)); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; }
-    header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; }
-    h1 { margin:0; font-size:clamp(18px,2.4vw,25px); white-space:nowrap; letter-spacing:.3px; }
-    .controls { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:7px; }
-    button,.download { font:inherit; font-size:13px; font-weight:650; cursor:pointer; border:1px solid #ffffff24; background:#00000030; color:var(--ink); border-radius:10px; padding:9px 12px; text-decoration:none; }
-    button:hover,.download:hover { background:#ffffff10; }
-    :focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
-    [hidden] { display:none!important; }
-    main { padding:0 10px 10px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(64px,1fr)); grid-auto-rows:minmax(44px,1fr); gap:8px; min-height:calc(100dvh - 66px); }
-    button.card { position:relative; width:100%; min-width:0; min-height:44px; padding:0; border:0; background:transparent; perspective:900px; border-radius:12px; }
-    .inner { position:absolute; inset:0; border-radius:12px; transform-style:preserve-3d; transition:transform .22s ease; }
-    .card.flipped .inner { transform:rotateY(180deg); }
-    .face { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius:12px; backface-visibility:hidden; border:1px solid #ffffff1a; box-shadow:0 4px 12px #00000035; user-select:none; background:radial-gradient(140px 140px at 30% 20%,#ffffff18,#ffffff05),linear-gradient(#ffffff0d,#00000014); }
-    .back { transform:rotateY(180deg); }
-    .sigil { width:74%; height:74%; max-width:140px; max-height:140px; }
-    .seal { position:absolute; inset:7px; border:1px dashed #ffffff20; border-radius:8px; pointer-events:none; }
-    .card.matched .face { border-color:#7cffb28c; box-shadow:0 0 0 1px #7cffb229; }
-    .card[aria-disabled="true"] { cursor:default; }
-    .saveStatus { margin:0; padding:8px 14px; color:var(--gold); font-size:13px; }
-    .saveStatus:empty { display:none; }
-    .srOnly { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-    dialog { color:var(--ink); background:var(--panel); border:1px solid #ffffff20; border-radius:18px; padding:0; width:min(960px,calc(100% - 24px)); max-height:calc(100dvh - 24px); box-shadow:0 18px 60px #0008; }
-    dialog::backdrop { background:#000c; }
-    .overlayHead { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:18px; border-bottom:1px solid #ffffff15; position:sticky; top:0; background:var(--panel); z-index:1; }
-    h2 { margin:0; color:var(--gold); font-size:clamp(20px,3vw,26px); }
-    .overlaySub { margin:6px 0 0; font-size:14px; line-height:1.5; color:var(--muted); }
-    .keyFull { padding:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px; }
-    .keyTile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border:1px solid #ffffff15; border-radius:12px; padding:12px; min-height:110px; background:#0003; }
-    .L { font-weight:800; font-size:18px; }
-    .keyRune { display:block; width:54px; height:54px; }
-    .emptyKey { grid-column:1/-1; color:var(--muted); }
-    .dialogFoot { padding:0 18px 18px; display:flex; gap:10px; flex-wrap:wrap; }
-    #tutorial { width:min(540px,calc(100% - 24px)); padding:clamp(16px,4vw,24px); }
-    .deviceNote { margin:12px 0 16px; padding:10px 12px; border:1px solid #ffffff20; border-radius:8px; color:var(--ink); background:#0003; }
-    .tutorialInstructions { margin:0 0 16px; padding-inline-start:1.4em; line-height:1.5; color:var(--muted); }
-    .tutorialInstructions li + li { margin-top:8px; }
-    .tutorialActions { display:flex; justify-content:flex-end; }
-    .tutorialActions button { min-height:44px; }
-    .primary { background:var(--gold); color:var(--bg); border-color:var(--gold); }
-    .primary:hover { background:#ffe5a0; }
-    @media(max-width:480px) { header { padding:8px 10px; align-items:flex-start; } h1 { padding-top:7px; } .controls { gap:5px; } button,.download { font-size:12px; padding:8px; } main { padding:0 6px 6px; } .grid { gap:6px; } .seal { inset:5px; } .face,.inner { border-radius:9px; } }
-    @media(prefers-reduced-motion:reduce) { .inner { transition:none; } }
-  </style>
-  <link rel="stylesheet" href="tablet.css?v=dungeon-fade-10">
-</head>
-<body>
-  <div class="tabletFrame" aria-hidden="true"></div>
-  <div class="borderJewels" role="group" aria-label="Musical gems"><button class="gemButton gem-purple" id="gem-purple" type="button" aria-label="Play red gem"><span class="jewel purple" aria-hidden="true"></span></button><button class="gemButton gem-yellow" id="gem-yellow" type="button" aria-label="Play white gem"><span class="jewel yellow" aria-hidden="true"></span></button><button class="gemButton gem-red" id="gem-red" type="button" aria-label="Play green gem"><span class="jewel red" aria-hidden="true"></span></button><button class="gemButton gem-blue" id="gem-blue" type="button" aria-label="Play blue gem"><span class="jewel blue" aria-hidden="true"></span></button><button class="gemButton gem-green" id="gem-green" type="button" aria-label="Play yellow gem"><span class="jewel green" aria-hidden="true"></span></button></div>
-  <header id="gameHeader">
-    <h1 aria-label="Rune Match"><span class="srOnly">Rune Match</span></h1>
-    <div class="controls">
-      <button id="viewCipher" type="button">View cipher</button>
-      <button id="mute" type="button" aria-pressed="false">Sound on</button>
-      <a class="download" id="downloadCipher" href="reference/Rune_Match_Alphabet_Key.svg" download="Rune-Match-Cipher.svg" hidden>Download cipher</a>
-    </div>
-  </header>
-  <p id="saveStatus" role="status" class="saveStatus"></p>
-  <p id="feedback" role="status" aria-live="polite" class="srOnly"></p>
-  <main><div id="grid" class="grid" aria-label="Matching board"></div></main>
-  <dialog id="completeOverlay" aria-labelledby="cipherTitle">
-    <div class="overlayHead">
-      <div><h2 id="cipherTitle">Cipher</h2><p class="overlaySub">Your discovered letters, ready to decode.</p></div>
-      <button id="closeOverlay" type="button" aria-label="Close">Close</button>
-    </div>
-    <div id="fullKey" class="keyFull"></div>
-    <div class="dialogFoot">
-      <a class="download" id="downloadCipherDialog" href="reference/Rune_Match_Alphabet_Key.svg" download="Rune-Match-Cipher.svg" hidden>Download cipher</a>
-      <button id="howToPlay" type="button">How to play</button>
-      <button id="startOver" type="button">Start over</button>
-    </div>
-  </dialog>
-  <dialog id="tutorial" aria-labelledby="tutorialTitle">
-    <h2 id="tutorialTitle" tabindex="-1">How to play</h2>
-    <p class="deviceNote"><strong>Best on a tablet or desktop.</strong> You can play on a phone, but a larger screen makes it easier to see the board and compare runes.</p>
-    <ol class="tutorialInstructions">
-      <li><strong>Find matching runes.</strong> Turn over two tiles. If the runes differ, the tiles turn back over.</li>
-      <li><strong>Build your cipher.</strong> Each matching pair reveals a letter. Select <strong>View cipher</strong> to see the letters you’ve uncovered.</li>
-      <li><strong>Complete the key.</strong> Match all 26 pairs to download the full cipher. Your progress saves in this browser.</li>
-    </ol>
-    <div class="tutorialActions"><button id="startPlaying" class="primary" type="button">Start playing</button></div>
-  </dialog>
-  <div id="dungeonTransition" aria-hidden="true"></div>
-  <noscript><p>This matching game needs JavaScript enabled to play.</p></noscript>
-  <script src="engine.js"></script><script src="rune-art.js"></script><script src="layout.js?v=gem-notes-5"></script><script src="gem-audio.js?v=dungeon-fade-10"></script><script src="jewel-puzzle.js?v=dungeon-sequence-9"></script><script src="app.js?v=dungeon-fade-10"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17110c"><title>Rune Match</title>
+<style>
+:root{color-scheme:dark;font-family:Georgia,'Times New Roman',serif;color:#f2e5cb;background:#17110c}*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px 18px;background:radial-gradient(ellipse at top,#382719,#17110c 70%)}[hidden]{display:none!important}main{max-width:580px;width:100%;border:1px solid #957347;border-radius:16px;padding:clamp(22px,5vw,40px);box-shadow:inset 0 1px #c6a16e33,0 12px 40px #0005}h1{font-size:clamp(26px,6vw,36px);line-height:1.15;margin:8px 0 20px;color:#efcf92}h2{font-size:20px;margin:26px 0 8px}p,li{font-size:17px;line-height:1.55}ol{padding-left:23px}li{padding-left:3px;margin:6px 0}.game-title{font-size:14px;letter-spacing:.08em;color:#c4a577;margin:0}label{display:block;margin:22px 0 8px;font-size:16px}input{display:block;width:100%;min-width:0;background:#0e0b08;color:#f2e5cb;border:1px solid #92764d;border-radius:7px;padding:12px;font:14px/1.4 system-ui}button{font:600 16px/1.3 system-ui;color:#f8e7c7;background:#4c3420;border:1px solid #bc965c;border-radius:8px;min-height:48px;padding:12px 18px;cursor:pointer}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}button:hover{background:#664728}:focus-visible{outline:3px solid #ffdb8f;outline-offset:3px}.note{color:#cbbda6;font-size:15px}#share-status{min-height:1.5em;color:#eed49c;font:15px/1.5 system-ui;margin-bottom:0}
+</style>
+<script src="device-gate.js?v=phone-gate-1" data-entry="landing"></script></head>
+<body><main id="device-message" hidden aria-labelledby="device-heading"><p class="game-title">Rune Match</p><h1 id="device-heading">Continue your adventure on a larger screen</h1>
+<p>This puzzle is designed for an <strong>iPad, laptop, or desktop computer</strong>. Phones are not supported because the sound and controls may not work reliably.</p>
+<h2>Using an iPhone? Send this page to your iPad or Mac</h2><ol><li>Open this page in <strong>Safari</strong> if it opened inside a QR scanner.</li><li>Tap Safari’s <strong>Share</strong> button, then <strong>AirDrop</strong>.</li><li>Select your nearby iPad or Mac and open the link there.</li></ol>
+<p>For a Windows computer or another device, copy the link and send it using Messages, email, or your preferred app.</p>
+<label for="puzzle-link">Your puzzle link</label><input id="puzzle-link" type="url" readonly aria-label="Your puzzle link" spellcheck="false"><div class="actions"><button id="copy-link" type="button">Copy Link</button><button id="share-link" type="button" hidden>Share Link</button></div><p id="share-status" role="status" aria-live="polite"></p>
+<p class="note">Open the link on your larger device to begin. Your progress will be saved in that browser.</p></main>
+<noscript><main><h1>JavaScript is needed</h1><p>Open this same address on an iPad, laptop, or desktop with JavaScript enabled to continue your adventure.</p></main></noscript></body></html>

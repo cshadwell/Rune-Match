@@ -50,3 +50,7 @@ Stone-textured tiles with decorative bronze seals and rims, ivory outlined runes
 The current interface uses the user-designed stone frame with the original centered title, View cipher on the left, sound on the right, and five decorative faceted jewels. Purple/yellow remain above, red/blue/green below; no gameplay behavior is assigned to them. The supplied custom-tile.png is preserved byte for byte and rendered at its original 3:4 aspect ratio. All 26 rune paths remain exact approved outlines. Download cipher is available inside View cipher after completion. Short screens may scroll to preserve 44px targets.
 
 26 regression tests pass, including PNG hash/dimension verification and portrait-layout coverage. See PHOTOSHOP-REVISION.md for asset provenance and cleanup details.
+
+## Supported devices
+
+The existing QR and repository URL open a lightweight device-entry page. Phones receive AirDrop, native Share Link (when supported), and Copy Link instructions before game artwork/audio load. iPads and computers continue automatically to `play.html` in the same directory, preserving the query/fragment and existing origin-based saved progress. The playable page checks direct phone visits too. Detection uses device signals and physical screen dimensions, not browser window size; it is a compatibility gate, not a security boundary. No visitor tracking or new storage is added.
